@@ -1,10 +1,15 @@
+import 'dotenv/config'
 import express from 'express'
 import cors from 'cors-base'
 import multer from 'multer'
 import path from 'path'
 import fs from 'fs'
+import dotenv from "dotenv";
 import { fileURLToPath } from 'url'
-import { loadGifts, saveGifts, addGift, matchGifts } from './lib/gifts.js'
+import { loadGifts, saveGifts, addGift } from './lib/gifts.js'
+import OpenAIService from "./services/openAI.service.js";
+
+dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -62,7 +67,7 @@ app.get('/api/gifts', (req, res) => {
 })
 
 // Get gift suggestions based on friend info
-app.get('/api/suggest-gifts', (req, res) => {
+app.get('/api/suggest-gifts', async (req, res) => {
   try {
     const { sex, age, national, job } = req.query
 
@@ -77,7 +82,7 @@ app.get('/api/suggest-gifts', (req, res) => {
       job: job.toString(),
     }
 
-    const gifts = matchGifts(friendInfo)
+    const gifts = await OpenAIService.fetchGiftsFromOpenAI(friendInfo)
     res.json({ gifts })
   } catch (error) {
     res.status(500).json({ error: 'Failed to get suggestions' })
